@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIFTY & SENSEX Options Target Calculator (INDstocks Live Greeks)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              850: '#161e2e',
+              950: '#0b101b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+    .glass-card {
+      backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 font-sans antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 glass-card sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold shadow-sm">
+          ΔΓ
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-none">Index Options Target Engine</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Read-Only INDstocks Greeks & Taylor-Series Simulator</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="connectionBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          Manual / Demo Mode
+        </span>
+        <button id="themeToggle" type="button" title="Toggle Dark/Light Theme" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- INDstocks Read-Only API Connection Drawer -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-semibold flex items-center gap-2">
+            <span class="text-emerald-500">●</span> INDmoney / INDstocks Live Greeks Feed (Read-Only)
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Token stays strictly in your browser's <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">localStorage</code>. Zero order-execution endpoints included.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+            <input type="checkbox" id="autoSyncToggle" class="rounded text-emerald-600 focus:ring-emerald-500" />
+            <span>Auto-Sync (10s)</span>
+          </label>
+          <button type="button" id="toggleApiDrawer" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Hide / Show Settings
+          </button>
+        </div>
+      </div>
+
+      <div id="apiDrawerBody" class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div class="md:col-span-5">
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+            INDstocks Bearer Access Token
+          </label>
+          <input type="password" id="apiTokenInput" placeholder="Paste daily INDstocks token..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="md:col-span-4">
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+            Optional CORS Proxy Prefix (if browser blocks direct call)
+          </label>
+          <input type="text" id="corsProxyInput" placeholder="e.g., https://your-worker.workers.dev/?url=" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="md:col-span-3 flex gap-2">
+          <button type="button" id="connectBtn" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm py-2 px-4 rounded-lg transition shadow-sm">
+            Connect & Fetch
+          </button>
+          <button type="button" id="clearTokenBtn" title="Clear Saved Token" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-rose-500/10 hover:text-rose-500 transition">
+            Clear
+          </button>
+        </div>
+
+        <!-- Live Chain Selector Row -->
+        <div class="md:col-span-4">
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Expiry Date (Auto-Loaded)</label>
+          <select id="expirySelect" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="">-- Connect API or Enter Manually --</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-4">
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Option Chain Strike (Auto-Loaded)</label>
+          <select id="chainStrikeSelect" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="">-- Select Expiry First --</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-4 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 bg-slate-100/70 dark:bg-slate-800/60 px-3 py-2.5 rounded-lg">
+          <span id="apiStatusText">Status: Ready (Offline/Manual)</span>
+          <span id="lastUpdatedText">--:--:--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Calculator Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left Column: Inputs & Greeks -->
+      <section class="lg:col-span-6 space-y-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        
+        <!-- Index & Option Type Toggles -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
+            <button type="button" data-index="NIFTY" class="index-btn px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
+              NIFTY 50
+            </button>
+            <button type="button" data-index="SENSEX" class="index-btn px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+              SENSEX
+            </button>
+          </div>
+
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
+            <button type="button" data-opt="CE" class="opt-btn px-4 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm transition">
+              CALL (CE)
+            </button>
+            <button type="button" data-opt="PE" class="opt-btn px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+              PUT (PE)
+            </button>
+          </div>
+
+          <div class="flex gap-1.5">
+            <button type="button" data-preset="atm_ce" class="preset-btn text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-medium transition">ATM CE</button>
+            <button type="button" data-preset="otm_ce" class="preset-btn text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-medium transition">OTM CE</button>
+            <button type="button" data-preset="atm_pe" class="preset-btn text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-medium transition">ATM PE</button>
+          </div>
+        </div>
+
+        <!-- Spot, Target, Strike, Current Price -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              <span id="spotLabel">NIFTY 50</span> Current Level
+            </label>
+            <input type="number" step="0.05" id="spotPrice" value="24000" class="calc-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-semibold text-base focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-1">
+              <span id="targetLabel">NIFTY 50</span> Target Level
+            </label>
+            <input type="number" step="0.05" id="targetPrice" value="24250" class="calc-input w-full px-3.5 py-2.5 rounded-xl border-2 border-emerald-500/60 bg-emerald-500/5 font-bold text-base focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <p id="indexMoveHint" class="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-medium">+250.00 pts (+1.04%)</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              Strike Price
+            </label>
+            <input type="number" step="50" id="strikePrice" value="24000" class="calc-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-semibold text-base focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <p id="moneynessHint" class="text-[11px] text-slate-500 mt-1">ATM (0 pts from spot)</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              Current Option Premium (₹)
+            </label>
+            <input type="number" step="0.05" id="optionPrice" value="185.00" class="calc-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-semibold text-base focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Option Greeks Grid -->
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Option Greeks & Volatility</h3>
+            <span class="text-[11px] text-slate-400">Auto-populated when API connected</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Delta (Δ)</label>
+              <input type="number" step="0.001" id="greekDelta" value="0.52" class="calc-input w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Gamma (Γ)</label>
+              <input type="number" step="0.0001" id="greekGamma" value="0.0012" class="calc-input w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Theta (Θ / day)</label>
+              <input type="number" step="0.1" id="greekTheta" value="-14.5" class="calc-input w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Vega (ν / 1% IV)</label>
+              <input type="number" step="0.1" id="greekVega" value="16.2" class="calc-input w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Holding Window, IV Shift, Lot Size -->
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Holding Days</label>
+            <input type="number" step="0.25" min="0" id="holdingDays" value="1" class="calc-input w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <p class="text-[10px] text-slate-400 mt-1">0 = Intraday / Instant</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Expected IV Change (%)</label>
+            <input type="number" step="0.5" id="ivChange" value="0" class="calc-input w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <p id="currentIvLabel" class="text-[10px] text-slate-400 mt-1">Live IV: --%</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Lot Size × Lots</label>
+            <div class="flex gap-1.5">
+              <input type="number" min="1" id="lotSize" value="65" class="calc-input w-3/5 px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="number" min="1" id="numLots" value="1" class="calc-input w-2/5 px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <p id="lotHint" class="text-[10px] text-slate-400 mt-1">NIFTY Std: 65 | SENSEX: 20</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Target Output, Greek Attribution & Sensitivity Matrix -->
+      <section class="lg:col-span-6 space-y-5">
+
+        <!-- Primary Target Result Card -->
+        <div class="bg-gradient-to-br from-slate-900 to-slate-850 text-white border border-slate-800 rounded-2xl p-6 shadow-lg">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Projected Option Target Price</p>
+              <div class="flex items-baseline gap-3 mt-1">
+                <span id="projectedPrice" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-emerald-400">₹337.95</span>
+                <span id="projectedPct" class="text-sm font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">+82.68%</span>
+              </div>
+              <p id="projectedDeltaPts" class="text-xs text-slate-300 mt-2">
+                Net Premium Change: <strong class="text-emerald-400">+₹152.95</strong> per unit
+              </p>
+            </div>
+
+            <div class="text-right bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 min-w-[145px]">
+              <p class="text-[11px] text-slate-400 uppercase font-semibold">Total Lot P&L</p>
+              <p id="totalPnl" class="text-xl font-bold text-emerald-400 mt-0.5">+₹9,941.75</p>
+              <p id="totalQtyLabel" class="text-[11px] text-slate-400 mt-0.5">Qty: 65 (1 Lot)</p>
+            </div>
+          </div>
+
+          <!-- Expiry Intrinsic Floor Check -->
+          <div class="mt-5 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-slate-400">Expiry Intrinsic Value at Target:</span>
+            <span id="intrinsicFloor" class="font-mono font-semibold text-slate-200">₹250.00 (Time Value Remaining: ₹87.95)</span>
+          </div>
+        </div>
+
+        <!-- Greek Attribution Breakdown -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Greek P&L Attribution (Per Unit)</h3>
+          
+          <div class="space-y-2.5 text-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 dark:text-slate-300">Delta Impact <span class="text-xs text-slate-400">(Δ × ΔS)</span></span>
+              <span id="attrDelta" class="font-mono font-semibold text-emerald-500">+₹130.00</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 dark:text-slate-300">Gamma Convexity <span class="text-xs text-slate-400">(0.5 × Γ × ΔS²)</span></span>
+              <span id="attrGamma" class="font-mono font-semibold text-emerald-500">+₹37.50</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 dark:text-slate-300">Theta Decay <span class="text-xs text-slate-400">(Θ × Days)</span></span>
+              <span id="attrTheta" class="font-mono font-semibold text-rose-500">-₹14.50</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 dark:text-slate-300">Vega IV Shift <span class="text-xs text-slate-400">(ν × ΔIV)</span></span>
+              <span id="attrVega" class="font-mono font-semibold text-slate-400">₹0.00</span>
+            </div>
+          </div>
+
+          <!-- Stacked Attribution Bar -->
+          <div class="mt-4 h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex" id="attrBarContainer">
+            <div id="barDelta" class="bg-emerald-500 h-full transition-all" style="width: 70%"></div>
+            <div id="barGamma" class="bg-sky-500 h-full transition-all" style="width: 20%"></div>
+            <div id="barTheta" class="bg-rose-500 h-full transition-all" style="width: 10%"></div>
+          </div>
+        </div>
+
+        <!-- 5-Step Sensitivity Matrix -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm overflow-x-auto">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Target Sensitivity Ladder</h3>
+            <span class="text-[11px] text-slate-400">Around your target level</span>
+          </div>
+
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <th class="py-2 font-semibold">Index Level</th>
+                <th class="py-2 font-semibold">Move (pts)</th>
+                <th class="py-2 font-semibold">Est. Premium</th>
+                <th class="py-2 font-semibold text-right">Lot P&L</th>
+              </tr>
+            </thead>
+            <tbody id="sensitivityTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/70 font-mono">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const INDEX_CONFIG = {
+      NIFTY: {
+        name: 'NIFTY 50',
+        exchange: 'NSE',
+        segment: 'INDEX',
+        scripId: '40000001',
+        defaultLot: 65,
+        strikeStep: 50,
+        defaultSpot: 24000,
+        defaultTarget: 24250
+      },
+      SENSEX: {
+        name: 'SENSEX',
+        exchange: 'BSE',
+        segment: 'INDEX',
+        scripId: null, // Resolved dynamically from INDstocks BSE index master
+        defaultLot: 20,
+        strikeStep: 100,
+        defaultSpot: 79000,
+        defaultTarget: 79800
+      }
+    };
+
+    const state = {
+      index: 'NIFTY',
+      optionType: 'CE',
+      chainData: null,
+      autoSyncTimer: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    // Theme Toggle
+    $('themeToggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    // API Drawer Toggle
+    $('toggleApiDrawer').addEventListener('click', () => {
+      $('apiDrawerBody').classList.toggle('hidden');
+    });
+
+    // Load saved token & proxy from localStorage
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedToken = localStorage.getItem('indstocks_ro_token');
+      const savedProxy = localStorage.getItem('indstocks_cors_proxy');
+      if (savedToken) $('apiTokenInput').value = savedToken;
+      if (savedProxy) $('corsProxyInput').value = savedProxy;
+      recalculate();
+    });
+
+    // Index Switcher (NIFTY / SENSEX)
+    document.querySelectorAll('.index-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.index;
+        if (state.index === selected) return;
+        state.index = selected;
+
+        document.querySelectorAll('.index-btn').forEach(b => {
+          const active = b.dataset.index === selected;
+          b.className = active
+            ? 'index-btn px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition'
+            : 'index-btn px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+        });
+
+        const cfg = INDEX_CONFIG[selected];
+        $('spotLabel').textContent = cfg.name;
+        $('targetLabel').textContent = cfg.name;
+        $('lotSize').value = cfg.defaultLot;
+        $('strikePrice').step = cfg.strikeStep;
+
+        if (!state.chainData) {
+          $('spotPrice').value = cfg.defaultSpot;
+          $('targetPrice').value = cfg.defaultTarget;
+          $('strikePrice').value = cfg.defaultSpot;
+        }
+
+        recalculate();
+        if ($('apiTokenInput').value.trim()) {
+          connectAndLoadChain();
+        }
+      });
+    });
+
+    // Option Type Switcher (CE / PE)
+    document.querySelectorAll('.opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.opt;
+        state.optionType = selected;
+
+        document.querySelectorAll('.opt-btn').forEach(b => {
+          const active = b.dataset.opt === selected;
+          b.className = active
+            ? `opt-btn px-4 py-1.5 rounded-lg text-xs font-bold ${selected === 'CE' ? 'bg-sky-600' : 'bg-rose-600'} text-white shadow-sm transition`
+            : 'opt-btn px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+        });
+
+        // Flip delta sign if in manual mode
+        if (!state.chainData) {
+          const d = Math.abs(parseFloat($('greekDelta').value) || 0.5);
+          $('greekDelta').value = selected === 'CE' ? d : -d;
+          const spot = parseFloat($('spotPrice').value) || 24000;
+          const step = INDEX_CONFIG[state.index].strikeStep * 5;
+          $('targetPrice').value = selected === 'CE' ? spot + step : spot - step;
+        } else {
+          applySelectedStrikeFromChain();
+        }
+
+        recalculate();
+      });
+    });
+
+    // Quick Presets
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const type = btn.dataset.preset;
+        const cfg = INDEX_CONFIG[state.index];
+        const spot = cfg.defaultSpot;
+        $('spotPrice').value = spot;
+        $('lotSize').value = cfg.defaultLot;
+        $('holdingDays').value = 1;
+        $('ivChange').value = 0;
+
+        if (type === 'atm_ce') {
+          setOptionTypeUI('CE');
+          $('strikePrice').value = spot;
+          $('targetPrice').value = spot + cfg.strikeStep * 5;
+          $('optionPrice').value = state.index === 'NIFTY' ? 185 : 540;
+          $('greekDelta').value = 0.52;
+          $('greekGamma').value = state.index === 'NIFTY' ? 0.0012 : 0.0004;
+          $('greekTheta').value = state.index === 'NIFTY' ? -14.5 : -42.0;
+          $('greekVega').value = state.index === 'NIFTY' ? 16.2 : 48.0;
+        } else if (type === 'otm_ce') {
+          setOptionTypeUI('CE');
+          $('strikePrice').value = spot + cfg.strikeStep * 4;
+          $('targetPrice').value = spot + cfg.strikeStep * 6;
+          $('optionPrice').value = state.index === 'NIFTY' ? 92 : 270;
+          $('greekDelta').value = 0.34;
+          $('greekGamma').value = state.index === 'NIFTY' ? 0.0011 : 0.00035;
+          $('greekTheta').value = state.index === 'NIFTY' ? -12.0 : -35.0;
+          $('greekVega').value = state.index === 'NIFTY' ? 14.0 : 41.0;
+        } else if (type === 'atm_pe') {
+          setOptionTypeUI('PE');
+          $('strikePrice').value = spot;
+          $('targetPrice').value = spot - cfg.strikeStep * 5;
+          $('optionPrice').value = state.index === 'NIFTY' ? 178 : 520;
+          $('greekDelta').value = -0.48;
+          $('greekGamma').value = state.index === 'NIFTY' ? 0.0012 : 0.0004;
+          $('greekTheta').value = state.index === 'NIFTY' ? -13.8 : -40.0;
+          $('greekVega').value = state.index === 'NIFTY' ? 16.0 : 47.5;
+        }
+        recalculate();
+      });
+    });
+
+    function setOptionTypeUI(opt) {
+      state.optionType = opt;
+      document.querySelectorAll('.opt-btn').forEach(b => {
+        const active = b.dataset.opt === opt;
+        b.className = active
+          ? `opt-btn px-4 py-1.5 rounded-lg text-xs font-bold ${opt === 'CE' ? 'bg-sky-600' : 'bg-rose-600'} text-white shadow-sm transition`
+          : 'opt-btn px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+      });
+    }
+
+    // Recalculate on any input change
+    document.querySelectorAll('.calc-input').forEach(input => {
+      input.addEventListener('input', recalculate);
+    });
+
+    function computeOptionTarget(targetSpot) {
+      const spot = parseFloat($('spotPrice').value) || 0;
+      const strike = parseFloat($('strikePrice').value) || 0;
+      const currentPrem = parseFloat($('optionPrice').value) || 0;
+      const delta = parseFloat($('greekDelta').value) || 0;
+      const gamma = parseFloat($('greekGamma').value) || 0;
+      const theta = parseFloat($('greekTheta').value) || 0;
+      const vega = parseFloat($('greekVega').value) || 0;
+      const days = parseFloat($('holdingDays').value) || 0;
+      const dIv = parseFloat($('ivChange').value) || 0;
+
+      const dS = targetSpot - spot;
+
+      // Second-order Taylor expansion
+      const deltaImpact = delta * dS;
+      const gammaImpact = 0.5 * gamma * (dS * dS);
+      const thetaImpact = theta * days;
+      const vegaImpact = vega * dIv;
+
+      let projected = currentPrem + deltaImpact + gammaImpact + thetaImpact + vegaImpact;
+      if (projected < 0.05) projected = 0.05;
+
+      const intrinsic = state.optionType === 'CE'
+        ? Math.max(0, targetSpot - strike)
+        : Math.max(0, strike - targetSpot);
+
+      return {
+        dS,
+        deltaImpact,
+        gammaImpact,
+        thetaImpact,
+        vegaImpact,
+        projected,
+        intrinsic
+      };
+    }
+
+    function recalculate() {
+      const spot = parseFloat($('spotPrice').value) || 0;
+      const target = parseFloat($('targetPrice').value) || 0;
+      const strike = parseFloat($('strikePrice').value) || 0;
+      const currentPrem = parseFloat($('optionPrice').value) || 0;
+      const lotSize = parseInt($('lotSize').value, 10) || 1;
+      const numLots = parseInt($('numLots').value, 10) || 1;
+      const totalQty = lotSize * numLots;
+
+      // Update Move Hint
+      const movePts = target - spot;
+      const movePct = spot > 0 ? (movePts / spot) * 100 : 0;
+      const sign = movePts >= 0 ? '+' : '';
+      $('indexMoveHint').textContent = `${sign}${movePts.toFixed(2)} pts (${sign}${movePct.toFixed(2)}%)`;
+      $('indexMoveHint').className = movePts >= 0
+        ? 'text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-medium'
+        : 'text-[11px] text-rose-500 mt-1 font-medium';
+
+      // Moneyness Hint
+      const diffStrike = strike - spot;
+      let mLabel = 'ATM';
+      if (state.optionType === 'CE') {
+        mLabel = diffStrike < 0 ? 'ITM' : diffStrike > 0 ? 'OTM' : 'ATM';
+      } else {
+        mLabel = diffStrike > 0 ? 'ITM' : diffStrike < 0 ? 'OTM' : 'ATM';
+      }
+      $('moneynessHint').textContent = `${mLabel} (${Math.abs(diffStrike).toFixed(0)} pts from spot)`;
+
+      const res = computeOptionTarget(target);
+      const netChange = res.projected - currentPrem;
+      const netPct = currentPrem > 0 ? (netChange / currentPrem) * 100 : 0;
+      const totalPnl = netChange * totalQty;
+
+      // Update Primary Card
+      $('projectedPrice').textContent = `₹${res.projected.toFixed(2)}`;
+      $('projectedPct').textContent = `${netChange >= 0 ? '+' : ''}${netPct.toFixed(2)}%`;
+      $('projectedPct').className = netChange >= 0
+        ? 'text-sm font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300'
+        : 'text-sm font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300';
+
+      $('projectedDeltaPts').innerHTML = `Net Premium Change: <strong class="${netChange >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${netChange >= 0 ? '+' : ''}₹${netChange.toFixed(2)}</strong> per unit`;
+
+      $('totalPnl').textContent = `${totalPnl >= 0 ? '+' : '-'}₹${Math.abs(totalPnl).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      $('totalPnl').className = totalPnl >= 0 ? 'text-xl font-bold text-emerald-400 mt-0.5' : 'text-xl font-bold text-rose-400 mt-0.5';
+      $('totalQtyLabel').textContent = `Qty: ${totalQty} (${numLots} Lot${numLots > 1 ? 's' : ''})`;
+
+      const timeVal = Math.max(0, res.projected - res.intrinsic);
+      $('intrinsicFloor').textContent = `₹${res.intrinsic.toFixed(2)} (Time Value Remaining: ₹${timeVal.toFixed(2)})`;
+
+      // Attribution values
+      formatSignedCurrency($('attrDelta'), res.deltaImpact);
+      formatSignedCurrency($('attrGamma'), res.gammaImpact);
+      formatSignedCurrency($('attrTheta'), res.thetaImpact);
+      formatSignedCurrency($('attrVega'), res.vegaImpact);
+
+      // Update Stacked Bar
+      const absTotal = Math.abs(res.deltaImpact) + Math.abs(res.gammaImpact) + Math.abs(res.thetaImpact) + Math.abs(res.vegaImpact) || 1;
+      $('barDelta').style.width = `${(Math.abs(res.deltaImpact) / absTotal) * 100}%`;
+      $('barGamma').style.width = `${(Math.abs(res.gammaImpact) / absTotal) * 100}%`;
+      $('barTheta').style.width = `${((Math.abs(res.thetaImpact) + Math.abs(res.vegaImpact)) / absTotal) * 100}%`;
+
+      // Render 5-Row Sensitivity Table
+      renderSensitivityMatrix(spot, target, currentPrem, totalQty);
+    }
+
+    function formatSignedCurrency(el, val) {
+      const prefix = val > 0 ? '+' : val < 0 ? '-' : '';
+      el.textContent = `${prefix}₹${Math.abs(val).toFixed(2)}`;
+      el.className = val > 0
+        ? 'font-mono font-semibold text-emerald-500'
+        : val < 0
+          ? 'font-mono font-semibold text-rose-500'
+          : 'font-mono font-semibold text-slate-400';
+    }
+
+    function renderSensitivityMatrix(spot, target, currentPrem, totalQty) {
+      const step = INDEX_CONFIG[state.index].strikeStep * 2;
+      const levels = [
+        target - step * 2,
+        target - step,
+        target,
+        target + step,
+        target + step * 2
+      ];
+
+      const tbody = $('sensitivityTableBody');
+      tbody.innerHTML = '';
+
+      levels.forEach((lvl, idx) => {
+        const sim = computeOptionTarget(lvl);
+        const move = lvl - spot;
+        const pnl = (sim.projected - currentPrem) * totalQty;
+        const isCenter = idx === 2;
+
+        const tr = document.createElement('tr');
+        tr.className = isCenter
+          ? 'bg-emerald-500/10 font-bold text-slate-900 dark:text-white'
+          : 'text-slate-600 dark:text-slate-300';
+
+        tr.innerHTML = `
+          <td class="py-2">${lvl.toFixed(0)} ${isCenter ? '<span class="text-[10px] text-emerald-500 ml-1">(Target)</span>' : ''}</td>
+          <td class="py-2 ${move >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${move >= 0 ? '+' : ''}${move.toFixed(0)}</td>
+          <td class="py-2">₹${sim.projected.toFixed(2)}</td>
+          <td class="py-2 text-right ${pnl >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${pnl >= 0 ? '+' : '-'}₹${Math.abs(pnl).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ==========================================
+    // INDstocks Read-Only API Integration
+    // ==========================================
+    function buildApiUrl(path) {
+      const base = `https://api.indstocks.com${path}`;
+      const proxy = $('corsProxyInput').value.trim();
+      return proxy ? `${proxy}${encodeURIComponent(base)}` : base;
+    }
+
+    async function indstocksFetch(path, token, isCsv = false) {
+      const res = await fetch(buildApiUrl(path), {
+        method: 'GET',
+        headers: {
+          'Authorization': token
+        }
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+      }
+      return isCsv ? res.text() : res.json();
+    }
+
+    async function resolveUnderlyingScripId(token) {
+      const cfg = INDEX_CONFIG[state.index];
+      if (cfg.scripId) return cfg.scripId;
+
+      // Dynamically locate SENSEX scrip ID from BSE index master CSV
+      const csv = await indstocksFetch('/market/instruments?source=index', token, true);
+      const lines = csv.split('\n');
+      for (const line of lines) {
+        if (line.toUpperCase().includes('SENSEX') && line.toUpperCase().includes('BSE')) {
+          const cols = line.split(',');
+          const numericId = cols.find(c => /^\d{5,}$/.test(c.trim()));
+          if (numericId) {
+            cfg.scripId = numericId.trim();
+            return cfg.scripId;
+          }
+        }
+      }
+      throw new Error('Could not resolve SENSEX scrip ID from INDstocks index master.');
+    }
+
+    async function connectAndLoadChain() {
+      const token = $('apiTokenInput').value.trim();
+      if (!token) {
+        alert('Please paste your INDstocks Bearer Access Token first.');
+        return;
+      }
+
+      localStorage.setItem('indstocks_ro_token', token);
+      localStorage.setItem('indstocks_cors_proxy', $('corsProxyInput').value.trim());
+
+      const cfg = INDEX_CONFIG[state.index];
+      $('apiStatusText').textContent = `Connecting to ${cfg.name} chain...`;
+
+      try {
+        const scripId = await resolveUnderlyingScripId(token);
+
+        // Fetch available expiries
+        const expRes = await indstocksFetch(
+          `/market/instruments/expiries?exchange=${cfg.exchange}&segment=${cfg.segment}&underlying-scrip=${scripId}`,
+          token
+        );
+
+        const expiries = expRes?.data || expRes?.expiries || (Array.isArray(expRes) ? expRes : []);
+        if (!expiries.length) {
+          throw new Error('No active expiries returned. Verify token validity.');
+        }
+
+        const expirySelect = $('expirySelect');
+        const currentExp = expirySelect.value;
+        expirySelect.innerHTML = expiries
+          .map(exp => `<option value="${exp}" ${exp === currentExp ? 'selected' : ''}>${exp}</option>`)
+          .join('');
+
+        await fetchOptionChainForExpiry(token, scripId, expirySelect.value);
+
+        $('connectionBadge').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live INDstocks (${cfg.name})`;
+        $('connectionBadge').className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
+      } catch (err) {
+        console.error(err);
+        $('apiStatusText').textContent = `Error: ${err.message} (Check CORS Proxy if blocked)`;
+        $('connectionBadge').innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> API Blocked / Token Expired`;
+        $('connectionBadge').className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-500 border border-rose-500/20';
+      }
+    }
+
+    async function fetchOptionChainForExpiry(token, scripId, expiry) {
+      const cfg = INDEX_CONFIG[state.index];
+      const chainRes = await indstocksFetch(
+        `/market/option-chain?exchange=${cfg.exchange}&segment=${cfg.segment}&underlying-scrip=${scripId}&expiry=${expiry}&strike_count=15`,
+        token
+      );
+
+      const payload = chainRes?.data || chainRes;
+      state.chainData = payload;
+
+      const spot = parseFloat(payload?.underlying_ltp || payload?.spot_price || 0);
+      if (spot > 0) {
+        $('spotPrice').value = spot;
+      }
+
+      const strikesObj = payload?.strikes || {};
+      const strikeKeys = Object.keys(strikesObj).sort((a, b) => parseFloat(a) - parseFloat(b));
+
+      const strikeSelect = $('chainStrikeSelect');
+      const prevStrike = strikeSelect.value || $('strikePrice').value;
+
+      strikeSelect.innerHTML = strikeKeys
+        .map(k => `<option value="${k}" ${k == prevStrike ? 'selected' : ''}>${k} ${state.optionType}</option>`)
+        .join('');
+
+      // Default to nearest ATM strike if nothing selected yet
+      if (!strikeSelect.value && strikeKeys.length && spot > 0) {
+        const nearest = strikeKeys.reduce((prev, curr) =>
+          Math.abs(parseFloat(curr) - spot) < Math.abs(parseFloat(prev) - spot) ? curr : prev
+        );
+        strikeSelect.value = nearest;
+      }
+
+      applySelectedStrikeFromChain();
+      $('apiStatusText').textContent = `Synced ${cfg.name} (${expiry})`;
+      $('lastUpdatedText').textContent = new Date().toLocaleTimeString();
+    }
+
+    function applySelectedStrikeFromChain() {
+      if (!state.chainData || !state.chainData.strikes) return;
+      const strikeKey = $('chainStrikeSelect').value;
+      const strikeNode = state.chainData.strikes[strikeKey];
+      if (!strikeNode) return;
+
+      const leg = state.optionType === 'CE' ? strikeNode.ce : strikeNode.pe;
+      if (!leg) return;
+
+      $('strikePrice').value = parseFloat(strikeKey);
+      const ltp = parseFloat(leg.ltp || leg.last_price || leg.top_ask_price || 0);
+      if (ltp > 0) $('optionPrice').value = ltp;
+
+      if (leg.iv !== undefined) {
+        $('currentIvLabel').textContent = `Live IV: ${parseFloat(leg.iv).toFixed(2)}%`;
+      }
+
+      if (leg.greeks) {
+        if (leg.greeks.delta !== undefined) $('greekDelta').value = parseFloat(leg.greeks.delta).toFixed(4);
+        if (leg.greeks.gamma !== undefined) $('greekGamma').value = parseFloat(leg.greeks.gamma).toFixed(6);
+        if (leg.greeks.theta !== undefined) $('greekTheta').value = parseFloat(leg.greeks.theta).toFixed(2);
+        if (leg.greeks.vega !== undefined) $('greekVega').value = parseFloat(leg.greeks.vega).toFixed(2);
+      }
+
+      recalculate();
+    }
+
+    $('connectBtn').addEventListener('click', connectAndLoadChain);
+
+    $('clearTokenBtn').addEventListener('click', () => {
+      localStorage.removeItem('indstocks_ro_token');
+      localStorage.removeItem('indstocks_cors_proxy');
+      $('apiTokenInput').value = '';
+      $('corsProxyInput').value = '';
+      state.chainData = null;
+      $('apiStatusText').textContent = 'Token cleared (Manual Mode)';
+      $('connectionBadge').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Manual / Demo Mode`;
+      $('connectionBadge').className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20';
+    });
+
+    $('expirySelect').addEventListener('change', async () => {
+      const token = $('apiTokenInput').value.trim();
+      const cfg = INDEX_CONFIG[state.index];
+      if (token && cfg.scripId && $('expirySelect').value) {
+        await fetchOptionChainForExpiry(token, cfg.scripId, $('expirySelect').value);
+      }
+    });
+
+    $('chainStrikeSelect').addEventListener('change', applySelectedStrikeFromChain);
+
+    $('autoSyncToggle').addEventListener('change', (e) => {
+      if (e.target.checked) {
+        state.autoSyncTimer = setInterval(() => {
+          const token = $('apiTokenInput').value.trim();
+          const cfg = INDEX_CONFIG[state.index];
+          const exp = $('expirySelect').value;
+          if (token && cfg.scripId && exp) {
+            fetchOptionChainForExpiry(token, cfg.scripId, exp);
+          }
+        }, 10000);
+      } else {
+        clearInterval(state.autoSyncTimer);
+        state.autoSyncTimer = null;
+      }
+    });
+  </script>
+</body>
+</html>
