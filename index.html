@@ -82,53 +82,74 @@
         </div>
       </div>
 
-      <div id="apiDrawerBody" class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-        <div class="md:col-span-5">
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-            INDstocks Bearer Access Token
-          </label>
-          <input type="password" id="apiTokenInput" placeholder="Paste daily INDstocks token..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
+      <div id="apiDrawerBody" class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <!-- Row 1: Token, Proxy, Connect -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div class="md:col-span-5">
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+              INDstocks Bearer Access Token
+            </label>
+            <input type="password" id="apiTokenInput" placeholder="Paste daily INDstocks token..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
 
-        <div class="md:col-span-4">
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-            CORS Proxy Prefix
-          </label>
-          <input type="text" id="corsProxyInput" value="https://indstocks-proxy.kanant65.workers.dev/?url=" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
+          <div class="md:col-span-4">
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+              CORS Proxy Prefix
+            </label>
+            <input type="text" id="corsProxyInput" value="https://indstocks-proxy.kanant65.workers.dev/?url=" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
 
-        <div class="md:col-span-3 flex gap-2">
-          <button type="button" id="connectBtn" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm py-2 px-4 rounded-lg transition shadow-sm">
-            Connect & Fetch
-          </button>
-          <button type="button" id="clearTokenBtn" title="Clear Saved Token" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-rose-500/10 hover:text-rose-500 transition">
-            Clear
-          </button>
-        </div>
-
-        <!-- Live Chain Selector Row -->
-        <div class="md:col-span-4">
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-            Expiry Date (YYYY-MM-DD)
-          </label>
-          <div class="flex gap-1.5">
-            <select id="expiryPresetSelect" class="w-1/2 px-2.5 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <!-- Populated with upcoming Thursdays/Tuesdays -->
-            </select>
-            <input type="date" id="expiryDateInput" class="w-1/2 px-2.5 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div class="md:col-span-3 flex gap-2">
+            <button type="button" id="connectBtn" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm py-2 px-4 rounded-lg transition shadow-sm">
+              Connect & Fetch
+            </button>
+            <button type="button" id="clearTokenBtn" title="Clear Saved Token" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-rose-500/10 hover:text-rose-500 transition">
+              Clear
+            </button>
           </div>
         </div>
 
-        <div class="md:col-span-4">
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Option Chain Strike (Auto-Loaded)</label>
-          <select id="chainStrikeSelect" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="">-- Click Connect & Fetch --</option>
-          </select>
+        <!-- Row 2: Expiry Date, CE/PE Toggle, Option Chain Strike -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div class="md:col-span-5">
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+              Expiry Date (Click box for Calendar — future dates only)
+            </label>
+            <div class="flex gap-1.5">
+              <select id="expiryPresetSelect" class="w-1/2 px-2.5 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              </select>
+              <input type="date" id="expiryDateInput" class="w-1/2 px-2.5 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <div class="md:col-span-3">
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+              Chain Option Type
+            </label>
+            <div class="grid grid-cols-2 rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
+              <button type="button" data-opt="CE" class="opt-btn py-1.5 rounded-md text-xs font-bold bg-sky-600 text-white shadow-sm transition">
+                CALL (CE)
+              </button>
+              <button type="button" data-opt="PE" class="opt-btn py-1.5 rounded-md text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+                PUT (PE)
+              </button>
+            </div>
+          </div>
+
+          <div class="md:col-span-4">
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+              Option Chain Strike (Auto-Loaded)
+            </label>
+            <select id="chainStrikeSelect" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="">-- Click Connect & Fetch --</option>
+            </select>
+          </div>
         </div>
 
-        <div class="md:col-span-4 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 bg-slate-100/70 dark:bg-slate-800/60 px-3 py-2.5 rounded-lg">
-          <span id="apiStatusText" class="truncate pr-2" title="Status">Status: Ready (Offline/Manual)</span>
-          <span id="lastUpdatedText" class="shrink-0">--:--:--</span>
+        <!-- Row 3: Full-Width Multi-Line Status / Error Banner -->
+        <div class="flex items-start justify-between gap-3 text-xs text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/70 px-3.5 py-2.5 rounded-lg border border-slate-200/70 dark:border-slate-700/60">
+          <span id="apiStatusText" class="whitespace-normal break-words leading-relaxed">Status: Ready (Offline/Manual)</span>
+          <span id="lastUpdatedText" class="shrink-0 font-mono text-slate-400">--:--:--</span>
         </div>
       </div>
     </section>
@@ -349,7 +370,7 @@
         exchange: 'NSE',
         segment: 'INDEX',
         scripId: '40000001',
-        expiryWeekday: 4, // Thursday
+        expiryWeekday: 2, // Tuesday (NSE weekly & monthly expiry)
         defaultLot: 65,
         strikeStep: 50,
         defaultSpot: 24000,
@@ -359,8 +380,8 @@
         name: 'SENSEX',
         exchange: 'BSE',
         segment: 'INDEX',
-        scripId: '51', // Standard BSE SENSEX index security ID (fallback auto-lookup if needed)
-        expiryWeekday: 2, // Tuesday
+        scripId: null, // Dynamically resolved from INDstocks BSE index master (with fallback '1')
+        expiryWeekday: 4, // Thursday (BSE weekly & monthly expiry)
         defaultLot: 20,
         strikeStep: 100,
         defaultSpot: 79000,
@@ -377,10 +398,22 @@
 
     const $ = (id) => document.getElementById(id);
 
-    // Generate next 6 weekly expiry dates for the selected index
+    function getTodayLocalISO() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    // Generate next 6 weekly expiry dates for the selected index & lock past dates
     function populateUpcomingExpiries() {
       const targetDay = INDEX_CONFIG[state.index].expiryWeekday;
       const select = $('expiryPresetSelect');
+      const dateInput = $('expiryDateInput');
+      const todayISO = getTodayLocalISO();
+      dateInput.min = todayISO;
+
       const dates = [];
       const cursor = new Date();
 
@@ -399,9 +432,16 @@
         .join('');
 
       if (dates.length) {
-        $('expiryDateInput').value = dates[0];
+        dateInput.value = dates[0];
       }
     }
+
+    // Open native calendar immediately when clicking anywhere inside the date box
+    $('expiryDateInput').addEventListener('click', function () {
+      if (typeof this.showPicker === 'function') {
+        try { this.showPicker(); } catch (_) {}
+      }
+    });
 
     $('expiryPresetSelect').addEventListener('change', (e) => {
       $('expiryDateInput').value = e.target.value;
@@ -410,7 +450,11 @@
       }
     });
 
-    $('expiryDateInput').addEventListener('change', () => {
+    $('expiryDateInput').addEventListener('change', (e) => {
+      const todayISO = getTodayLocalISO();
+      if (e.target.value && e.target.value < todayISO) {
+        e.target.value = todayISO;
+      }
       if ($('apiTokenInput').value.trim()) {
         connectAndLoadChain();
       }
@@ -442,6 +486,7 @@
         const selected = btn.dataset.index;
         if (state.index === selected) return;
         state.index = selected;
+        state.chainData = null;
 
         document.querySelectorAll('.index-btn').forEach(b => {
           const active = b.dataset.index === selected;
@@ -457,11 +502,10 @@
         $('strikePrice').step = cfg.strikeStep;
         populateUpcomingExpiries();
 
-        if (!state.chainData) {
-          $('spotPrice').value = cfg.defaultSpot;
-          $('targetPrice').value = cfg.defaultTarget;
-          $('strikePrice').value = cfg.defaultSpot;
-        }
+        $('spotPrice').value = cfg.defaultSpot;
+        $('targetPrice').value = cfg.defaultTarget;
+        $('strikePrice').value = cfg.defaultSpot;
+        $('chainStrikeSelect').innerHTML = '<option value="">-- Click Connect & Fetch --</option>';
 
         recalculate();
         if ($('apiTokenInput').value.trim()) {
@@ -470,18 +514,36 @@
       });
     });
 
-    // Option Type Switcher (CE / PE)
+    // Synchronized Option Type Switcher (CE / PE) across both top API bar & calculator panel
+    function setOptionTypeUI(opt) {
+      state.optionType = opt;
+      document.querySelectorAll('.opt-btn').forEach(b => {
+        const active = b.dataset.opt === opt;
+        const isSmallBar = b.classList.contains('py-1.5') && !b.classList.contains('px-4');
+        const baseClasses = isSmallBar
+          ? 'opt-btn py-1.5 rounded-md text-xs font-bold'
+          : 'opt-btn px-4 py-1.5 rounded-lg text-xs font-bold';
+
+        b.className = active
+          ? `${baseClasses} ${opt === 'CE' ? 'bg-sky-600' : 'bg-rose-600'} text-white shadow-sm transition`
+          : `${baseClasses} text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition`;
+      });
+
+      // Refresh strike dropdown labels (CE vs PE) if chain is already loaded
+      const strikeSelect = $('chainStrikeSelect');
+      if (state.chainData && strikeSelect.options.length) {
+        Array.from(strikeSelect.options).forEach(option => {
+          if (option.value) {
+            option.textContent = `${option.value} ${opt}`;
+          }
+        });
+      }
+    }
+
     document.querySelectorAll('.opt-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const selected = btn.dataset.opt;
-        state.optionType = selected;
-
-        document.querySelectorAll('.opt-btn').forEach(b => {
-          const active = b.dataset.opt === selected;
-          b.className = active
-            ? `opt-btn px-4 py-1.5 rounded-lg text-xs font-bold ${selected === 'CE' ? 'bg-sky-600' : 'bg-rose-600'} text-white shadow-sm transition`
-            : 'opt-btn px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
-        });
+        setOptionTypeUI(selected);
 
         if (!state.chainData) {
           const d = Math.abs(parseFloat($('greekDelta').value) || 0.5);
@@ -539,16 +601,6 @@
         recalculate();
       });
     });
-
-    function setOptionTypeUI(opt) {
-      state.optionType = opt;
-      document.querySelectorAll('.opt-btn').forEach(b => {
-        const active = b.dataset.opt === opt;
-        b.className = active
-          ? `opt-btn px-4 py-1.5 rounded-lg text-xs font-bold ${opt === 'CE' ? 'bg-sky-600' : 'bg-rose-600'} text-white shadow-sm transition`
-          : 'opt-btn px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
-      });
-    }
 
     document.querySelectorAll('.calc-input').forEach(input => {
       input.addEventListener('input', recalculate);
@@ -686,12 +738,38 @@
     }
 
     // ==========================================
-    // INDstocks Single-Endpoint Option Chain Call
+    // INDstocks Option Chain Integration
     // ==========================================
     function buildApiUrl(path) {
       const base = `https://api.indstocks.com${path}`;
       const proxy = $('corsProxyInput').value.trim();
       return proxy ? `${proxy}${encodeURIComponent(base)}` : base;
+    }
+
+    async function resolveScripId(token) {
+      const cfg = INDEX_CONFIG[state.index];
+      if (cfg.scripId) return cfg.scripId;
+
+      try {
+        const res = await fetch(buildApiUrl('/market/instruments?source=index'), {
+          method: 'GET',
+          headers: { 'Authorization': token }
+        });
+        if (res.ok) {
+          const csv = await res.text();
+          for (const line of csv.split('\n')) {
+            const cols = line.split(',').map(c => c.trim());
+            if (cols.length >= 3 && cols[0].toUpperCase() === 'BSE' && cols[1].toUpperCase().includes('SENSEX')) {
+              cfg.scripId = cols[2];
+              return cfg.scripId;
+            }
+          }
+        }
+      } catch (_) {}
+
+      // Standard BSE SENSEX security ID fallback
+      cfg.scripId = '1';
+      return cfg.scripId;
     }
 
     async function connectAndLoadChain() {
@@ -711,10 +789,13 @@
       localStorage.setItem('indstocks_cors_proxy', $('corsProxyInput').value.trim());
 
       const cfg = INDEX_CONFIG[state.index];
-      const apiPath = `/market/option-chain?exchange=${cfg.exchange}&segment=${cfg.segment}&underlying-scrip=${cfg.scripId}&expiry=${expiry}&strike_count=15`;
-      $('apiStatusText').textContent = `Fetching ${cfg.name} (${expiry})...`;
+      $('apiStatusText').textContent = `Resolving ${cfg.name} contract & fetching option chain (${expiry})...`;
+      $('apiStatusText').className = 'whitespace-normal break-words leading-relaxed text-slate-600 dark:text-slate-300';
 
       try {
+        const scripId = await resolveScripId(token);
+        const apiPath = `/market/option-chain?exchange=${cfg.exchange}&segment=${cfg.segment}&underlying-scrip=${scripId}&expiry=${expiry}&strike_count=15`;
+
         const res = await fetch(buildApiUrl(apiPath), {
           method: 'GET',
           headers: { 'Authorization': token }
@@ -722,12 +803,12 @@
 
         const rawText = await res.text();
         if (!res.ok) {
-          let detail = rawText.slice(0, 120) || res.statusText;
+          let detail = rawText || res.statusText;
           try {
             const parsed = JSON.parse(rawText);
-            detail = parsed.debug_info || parsed.message || parsed.error || detail;
+            detail = parsed.debug_info || parsed.message || parsed.error || JSON.stringify(parsed);
           } catch (_) {}
-          throw new Error(`HTTP ${res.status}: ${detail}`);
+          throw new Error(`HTTP ${res.status} (${cfg.exchange}/${cfg.segment}/scrip=${scripId}/expiry=${expiry}): ${detail}`);
         }
 
         const chainRes = JSON.parse(rawText);
@@ -743,7 +824,7 @@
         const strikeKeys = Object.keys(strikesObj).sort((a, b) => parseFloat(a) - parseFloat(b));
 
         if (!strikeKeys.length) {
-          throw new Error(`No strikes returned for ${expiry}. Try another expiry date.`);
+          throw new Error(`No strikes returned for ${cfg.name} on ${expiry}. Check that ${expiry} is a valid exchange expiry date.`);
         }
 
         const strikeSelect = $('chainStrikeSelect');
@@ -761,8 +842,8 @@
         }
 
         applySelectedStrikeFromChain();
-        $('apiStatusText').textContent = `Synced ${cfg.name} (${expiry})`;
-        $('apiStatusText').title = `Synced ${cfg.name} (${expiry})`;
+        $('apiStatusText').textContent = `Synced ${cfg.name} (${expiry}) — ${strikeKeys.length} strikes loaded`;
+        $('apiStatusText').className = 'whitespace-normal break-words leading-relaxed text-emerald-600 dark:text-emerald-400 font-medium';
         $('lastUpdatedText').textContent = new Date().toLocaleTimeString();
 
         $('connectionBadge').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live INDstocks (${cfg.name})`;
@@ -770,7 +851,7 @@
       } catch (err) {
         console.error(err);
         $('apiStatusText').textContent = err.message;
-        $('apiStatusText').title = err.message;
+        $('apiStatusText').className = 'whitespace-normal break-words leading-relaxed text-rose-600 dark:text-rose-400 font-medium';
         $('connectionBadge').innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> API Error`;
         $('connectionBadge').className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-500 border border-rose-500/20';
       }
@@ -812,6 +893,7 @@
       $('corsProxyInput').value = 'https://indstocks-proxy.kanant65.workers.dev/?url=';
       state.chainData = null;
       $('apiStatusText').textContent = 'Token cleared (Manual Mode)';
+      $('apiStatusText').className = 'whitespace-normal break-words leading-relaxed text-slate-600 dark:text-slate-300';
       $('connectionBadge').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Manual / Demo Mode`;
       $('connectionBadge').className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20';
     });
