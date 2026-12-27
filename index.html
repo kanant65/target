@@ -228,7 +228,7 @@
         <div class="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Holding Days</label>
-            <input type="number" step="0.25" min="0" id="holdingDays" value="1" class="calc-input w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="number" step="0.25" min="0" id="holdingDays" value="0" class="calc-input w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             <p class="text-[10px] text-slate-400 mt-1">0 = Intraday / Instant</p>
           </div>
 
@@ -741,109 +741,67 @@
       }
     }
 
-    async function fetchOptionChainForExpiry(token, scripId, expiry) {
+    async function resolveUnderlyingScripId(token) {
       const cfg = INDEX_CONFIG[state.index];
-      const chainRes = await indstocksFetch(
-        `/market/option-chain?exchange=${cfg.exchange}&segment=${cfg.segment}&underlying-scrip=${scripId}&expiry=${expiry}&strike_count=15`,
-        token
-      );
+      if (cfg.scripId) return cfg.scripId;
 
-      const payload = chainRes?.data || chainRes;
-      state.chainData = payload;
-
-      const spot = parseFloat(payload?.underlying_ltp || payload?.spot_price || 0);
-      if (spot > 0) {
-        $('spotPrice').value = spot;
+      // source=index returns 3 columns: EXCH,SEGMENT,SECURITY_ID
+      const csv = await indstocksFetch('/market/instruments?source=index', token, true);
+      const lines = csv.split('\n');
+      for (const line of lines) {
+        const cols = line.split(',').map(c => c.trim());
+        if (cols.length >= 3 && cols[0].toUpperCase() === 'BSE' && cols[1].toUpperCase().includes('SENSEX')) {
+          cfg.scripId = cols[2];
+          return cfg.scripId;
+        }
       }
-
-      const strikesObj = payload?.strikes || {};
-      const strikeKeys = Object.keys(strikesObj).sort((a, b) => parseFloat(a) - parseFloat(b));
-
-      const strikeSelect = $('chainStrikeSelect');
-      const prevStrike = strikeSelect.value || $('strikePrice').value;
-
-      strikeSelect.innerHTML = strikeKeys
-        .map(k => `<option value="${k}" ${k == prevStrike ? 'selected' : ''}>${k} ${state.optionType}</option>`)
-        .join('');
-
-      // Default to nearest ATM strike if nothing selected yet
-      if (!strikeSelect.value && strikeKeys.length && spot > 0) {
-        const nearest = strikeKeys.reduce((prev, curr) =>
-          Math.abs(parseFloat(curr) - spot) < Math.abs(parseFloat(prev) - spot) ? curr : prev
-        );
-        strikeSelect.value = nearest;
-      }
-
-      applySelectedStrikeFromChain();
-      $('apiStatusText').textContent = `Synced ${cfg.name} (${expiry})`;
-      $('lastUpdatedText').textContent = new Date().toLocaleTimeString();
+      throw new Error('Could not resolve SENSEX scrip ID from INDstocks index master.');
     }
 
-    function applySelectedStrikeFromChain() {
-      if (!state.chainData || !state.chainData.strikes) return;
-      const strikeKey = $('chainStrikeSelect').value;
-      const strikeNode = state.chainData.strikes[strikeKey];
-      if (!strikeNode) return;
-
-      const leg = state.optionType === 'CE' ? strikeNode.ce : strikeNode.pe;
-      if (!leg) return;
-
-      $('strikePrice').value = parseFloat(strikeKey);
-      const ltp = parseFloat(leg.ltp || leg.last_price || leg.top_ask_price || 0);
-      if (ltp > 0) $('optionPrice').value = ltp;
-
-      if (leg.iv !== undefined) {
-        $('currentIvLabel').textContent = `Live IV: ${parseFloat(leg.iv).toFixed(2)}%`;
-      }
-
-      if (leg.greeks) {
-        if (leg.greeks.delta !== undefined) $('greekDelta').value = parseFloat(leg.greeks.delta).toFixed(4);
-        if (leg.greeks.gamma !== undefined) $('greekGamma').value = parseFloat(leg.greeks.gamma).toFixed(6);
-        if (leg.greeks.theta !== undefined) $('greekTheta').value = parseFloat(leg.greeks.theta).toFixed(2);
-        if (leg.greeks.vega !== undefined) $('greekVega').value = parseFloat(leg.greeks.vega).toFixed(2);
-      }
-
-      recalculate();
-    }
-
-    $('connectBtn').addEventListener('click', connectAndLoadChain);
-
-    $('clearTokenBtn').addEventListener('click', () => {
-      localStorage.removeItem('indstocks_ro_token');
-      localStorage.removeItem('indstocks_cors_proxy');
-      $('apiTokenInput').value = '';
-      $('corsProxyInput').value = '';
-      state.chainData = null;
-      $('apiStatusText').textContent = 'Token cleared (Manual Mode)';
-      $('connectionBadge').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Manual / Demo Mode`;
-      $('connectionBadge').className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20';
-    });
-
-    $('expirySelect').addEventListener('change', async () => {
+    async function connectAndLoadChain() {
       const token = $('apiTokenInput').value.trim();
+      if (!token) {
+        alert('Please paste your INDstocks Bearer Access Token first.');
+        return;
+      }
+
+      localStorage.setItem('indstocks_ro_token', token);
+      localStorage.setItem('indstocks_cors_proxy', $('corsProxyInput').value.trim());
+
       const cfg = INDEX_CONFIG[state.index];
-      if (token && cfg.scripId && $('expirySelect').value) {
-        await fetchOptionChainForExpiry(token, cfg.scripId, $('expirySelect').value);
-      }
-    });
+      $('apiStatusText').textContent = `Connecting to ${cfg.name} chain...`;
 
-    $('chainStrikeSelect').addEventListener('change', applySelectedStrikeFromChain);
+      try {
+        const scripId = await resolveUnderlyingScripId(token);
 
-    $('autoSyncToggle').addEventListener('change', (e) => {
-      if (e.target.checked) {
-        state.autoSyncTimer = setInterval(() => {
-          const token = $('apiTokenInput').value.trim();
-          const cfg = INDEX_CONFIG[state.index];
-          const exp = $('expirySelect').value;
-          if (token && cfg.scripId && exp) {
-            fetchOptionChainForExpiry(token, cfg.scripId, exp);
-          }
-        }, 10000);
-      } else {
-        clearInterval(state.autoSyncTimer);
-        state.autoSyncTimer = null;
+        // Correct INDstocks query params: underlying & segment=DERIVATIVE
+        const expRes = await indstocksFetch(
+          `/market/instruments/expiries?underlying=${state.index}&segment=DERIVATIVE`,
+          token
+        );
+
+        const expiries = expRes?.data || expRes?.expiries || (Array.isArray(expRes) ? expRes : []);
+        if (!expiries.length) {
+          throw new Error('No active expiries returned. Verify token validity.');
+        }
+
+        const expirySelect = $('expirySelect');
+        const currentExp = expirySelect.value;
+        expirySelect.innerHTML = expiries
+          .map(exp => `<option value="${exp}" ${exp === currentExp ? 'selected' : ''}>${exp}</option>`)
+          .join('');
+
+        await fetchOptionChainForExpiry(token, scripId, expirySelect.value);
+
+        $('connectionBadge').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live INDstocks (${cfg.name})`;
+        $('connectionBadge').className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
+      } catch (err) {
+        console.error(err);
+        $('apiStatusText').textContent = `Error: ${err.message}`;
+        $('connectionBadge').innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> API Error`;
+        $('connectionBadge').className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-500 border border-rose-500/20';
       }
-    });
+    }
   </script>
 </body>
 </html>
