@@ -435,7 +435,6 @@
             : 'opt-btn px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
         });
 
-        // Flip delta sign if in manual mode
         if (!state.chainData) {
           const d = Math.abs(parseFloat($('greekDelta').value) || 0.5);
           $('greekDelta').value = selected === 'CE' ? d : -d;
@@ -554,7 +553,6 @@
       const numLots = parseInt($('numLots').value, 10) || 1;
       const totalQty = lotSize * numLots;
 
-      // Update Move Hint
       const movePts = target - spot;
       const movePct = spot > 0 ? (movePts / spot) * 100 : 0;
       const sign = movePts >= 0 ? '+' : '';
@@ -563,7 +561,6 @@
         ? 'text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-medium'
         : 'text-[11px] text-rose-500 mt-1 font-medium';
 
-      // Moneyness Hint
       const diffStrike = strike - spot;
       let mLabel = 'ATM';
       if (state.optionType === 'CE') {
@@ -578,7 +575,6 @@
       const netPct = currentPrem > 0 ? (netChange / currentPrem) * 100 : 0;
       const totalPnl = netChange * totalQty;
 
-      // Update Primary Card
       $('projectedPrice').textContent = `₹${res.projected.toFixed(2)}`;
       $('projectedPct').textContent = `${netChange >= 0 ? '+' : ''}${netPct.toFixed(2)}%`;
       $('projectedPct').className = netChange >= 0
@@ -594,19 +590,16 @@
       const timeVal = Math.max(0, res.projected - res.intrinsic);
       $('intrinsicFloor').textContent = `₹${res.intrinsic.toFixed(2)} (Time Value Remaining: ₹${timeVal.toFixed(2)})`;
 
-      // Attribution values
       formatSignedCurrency($('attrDelta'), res.deltaImpact);
       formatSignedCurrency($('attrGamma'), res.gammaImpact);
       formatSignedCurrency($('attrTheta'), res.thetaImpact);
       formatSignedCurrency($('attrVega'), res.vegaImpact);
 
-      // Update Stacked Bar
       const absTotal = Math.abs(res.deltaImpact) + Math.abs(res.gammaImpact) + Math.abs(res.thetaImpact) + Math.abs(res.vegaImpact) || 1;
       $('barDelta').style.width = `${(Math.abs(res.deltaImpact) / absTotal) * 100}%`;
       $('barGamma').style.width = `${(Math.abs(res.gammaImpact) / absTotal) * 100}%`;
       $('barTheta').style.width = `${((Math.abs(res.thetaImpact) + Math.abs(res.vegaImpact)) / absTotal) * 100}%`;
 
-      // Render 5-Row Sensitivity Table
       renderSensitivityMatrix(spot, target, currentPrem, totalQty);
     }
 
@@ -680,71 +673,6 @@
       const cfg = INDEX_CONFIG[state.index];
       if (cfg.scripId) return cfg.scripId;
 
-      // Dynamically locate SENSEX scrip ID from BSE index master CSV
-      const csv = await indstocksFetch('/market/instruments?source=index', token, true);
-      const lines = csv.split('\n');
-      for (const line of lines) {
-        if (line.toUpperCase().includes('SENSEX') && line.toUpperCase().includes('BSE')) {
-          const cols = line.split(',');
-          const numericId = cols.find(c => /^\d{5,}$/.test(c.trim()));
-          if (numericId) {
-            cfg.scripId = numericId.trim();
-            return cfg.scripId;
-          }
-        }
-      }
-      throw new Error('Could not resolve SENSEX scrip ID from INDstocks index master.');
-    }
-
-    async function connectAndLoadChain() {
-      const token = $('apiTokenInput').value.trim();
-      if (!token) {
-        alert('Please paste your INDstocks Bearer Access Token first.');
-        return;
-      }
-
-      localStorage.setItem('indstocks_ro_token', token);
-      localStorage.setItem('indstocks_cors_proxy', $('corsProxyInput').value.trim());
-
-      const cfg = INDEX_CONFIG[state.index];
-      $('apiStatusText').textContent = `Connecting to ${cfg.name} chain...`;
-
-      try {
-        const scripId = await resolveUnderlyingScripId(token);
-
-        // Fetch available expiries
-        const expRes = await indstocksFetch(
-          `/market/instruments/expiries?exchange=${cfg.exchange}&segment=${cfg.segment}&underlying-scrip=${scripId}`,
-          token
-        );
-
-        const expiries = expRes?.data || expRes?.expiries || (Array.isArray(expRes) ? expRes : []);
-        if (!expiries.length) {
-          throw new Error('No active expiries returned. Verify token validity.');
-        }
-
-        const expirySelect = $('expirySelect');
-        const currentExp = expirySelect.value;
-        expirySelect.innerHTML = expiries
-          .map(exp => `<option value="${exp}" ${exp === currentExp ? 'selected' : ''}>${exp}</option>`)
-          .join('');
-
-        await fetchOptionChainForExpiry(token, scripId, expirySelect.value);
-
-        $('connectionBadge').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live INDstocks (${cfg.name})`;
-        $('connectionBadge').className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
-      } catch (err) {
-        console.error(err);
-        $('apiStatusText').textContent = `Error: ${err.message} (Check CORS Proxy if blocked)`;
-        $('connectionBadge').innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> API Blocked / Token Expired`;
-        $('connectionBadge').className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-500 border border-rose-500/20';
-      }
-    }
-
-    async function resolveUnderlyingScripId(token) {
-      const cfg = INDEX_CONFIG[state.index];
-      if (cfg.scripId) return cfg.scripId;
-
       // source=index returns 3 columns: EXCH,SEGMENT,SECURITY_ID
       const csv = await indstocksFetch('/market/instruments?source=index', token, true);
       const lines = csv.split('\n');
@@ -774,7 +702,6 @@
       try {
         const scripId = await resolveUnderlyingScripId(token);
 
-        // Correct INDstocks query params: underlying & segment=DERIVATIVE
         const expRes = await indstocksFetch(
           `/market/instruments/expiries?underlying=${state.index}&segment=DERIVATIVE`,
           token
@@ -802,6 +729,109 @@
         $('connectionBadge').className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-500 border border-rose-500/20';
       }
     }
+
+    async function fetchOptionChainForExpiry(token, scripId, expiry) {
+      const cfg = INDEX_CONFIG[state.index];
+      const chainRes = await indstocksFetch(
+        `/market/option-chain?exchange=${cfg.exchange}&segment=${cfg.segment}&underlying-scrip=${scripId}&expiry=${expiry}&strike_count=15`,
+        token
+      );
+
+      const payload = chainRes?.data || chainRes;
+      state.chainData = payload;
+
+      const spot = parseFloat(payload?.underlying_ltp || payload?.spot_price || 0);
+      if (spot > 0) {
+        $('spotPrice').value = spot;
+      }
+
+      const strikesObj = payload?.strikes || {};
+      const strikeKeys = Object.keys(strikesObj).sort((a, b) => parseFloat(a) - parseFloat(b));
+
+      const strikeSelect = $('chainStrikeSelect');
+      const prevStrike = strikeSelect.value || $('strikePrice').value;
+
+      strikeSelect.innerHTML = strikeKeys
+        .map(k => `<option value="${k}" ${k == prevStrike ? 'selected' : ''}>${k} ${state.optionType}</option>`)
+        .join('');
+
+      if (!strikeSelect.value && strikeKeys.length && spot > 0) {
+        const nearest = strikeKeys.reduce((prev, curr) =>
+          Math.abs(parseFloat(curr) - spot) < Math.abs(parseFloat(prev) - spot) ? curr : prev
+        );
+        strikeSelect.value = nearest;
+      }
+
+      applySelectedStrikeFromChain();
+      $('apiStatusText').textContent = `Synced ${cfg.name} (${expiry})`;
+      $('lastUpdatedText').textContent = new Date().toLocaleTimeString();
+    }
+
+    function applySelectedStrikeFromChain() {
+      if (!state.chainData || !state.chainData.strikes) return;
+      const strikeKey = $('chainStrikeSelect').value;
+      const strikeNode = state.chainData.strikes[strikeKey];
+      if (!strikeNode) return;
+
+      const leg = state.optionType === 'CE' ? strikeNode.ce : strikeNode.pe;
+      if (!leg) return;
+
+      $('strikePrice').value = parseFloat(strikeKey);
+      const ltp = parseFloat(leg.ltp || leg.last_price || leg.top_ask_price || 0);
+      if (ltp > 0) $('optionPrice').value = ltp;
+
+      if (leg.iv !== undefined) {
+        $('currentIvLabel').textContent = `Live IV: ${parseFloat(leg.iv).toFixed(2)}%`;
+      }
+
+      if (leg.greeks) {
+        if (leg.greeks.delta !== undefined) $('greekDelta').value = parseFloat(leg.greeks.delta).toFixed(4);
+        if (leg.greeks.gamma !== undefined) $('greekGamma').value = parseFloat(leg.greeks.gamma).toFixed(6);
+        if (leg.greeks.theta !== undefined) $('greekTheta').value = parseFloat(leg.greeks.theta).toFixed(2);
+        if (leg.greeks.vega !== undefined) $('greekVega').value = parseFloat(leg.greeks.vega).toFixed(2);
+      }
+
+      recalculate();
+    }
+
+    $('connectBtn').addEventListener('click', connectAndLoadChain);
+
+    $('clearTokenBtn').addEventListener('click', () => {
+      localStorage.removeItem('indstocks_ro_token');
+      localStorage.removeItem('indstocks_cors_proxy');
+      $('apiTokenInput').value = '';
+      $('corsProxyInput').value = '';
+      state.chainData = null;
+      $('apiStatusText').textContent = 'Token cleared (Manual Mode)';
+      $('connectionBadge').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Manual / Demo Mode`;
+      $('connectionBadge').className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20';
+    });
+
+    $('expirySelect').addEventListener('change', async () => {
+      const token = $('apiTokenInput').value.trim();
+      const cfg = INDEX_CONFIG[state.index];
+      if (token && cfg.scripId && $('expirySelect').value) {
+        await fetchOptionChainForExpiry(token, cfg.scripId, $('expirySelect').value);
+      }
+    });
+
+    $('chainStrikeSelect').addEventListener('change', applySelectedStrikeFromChain);
+
+    $('autoSyncToggle').addEventListener('change', (e) => {
+      if (e.target.checked) {
+        state.autoSyncTimer = setInterval(() => {
+          const token = $('apiTokenInput').value.trim();
+          const cfg = INDEX_CONFIG[state.index];
+          const exp = $('expirySelect').value;
+          if (token && cfg.scripId && exp) {
+            fetchOptionChainForExpiry(token, cfg.scripId, exp);
+          }
+        }, 10000);
+      } else {
+        clearInterval(state.autoSyncTimer);
+        state.autoSyncTimer = null;
+      }
+    });
   </script>
 </body>
 </html>
