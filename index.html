@@ -109,47 +109,27 @@
           </div>
         </div>
 
-        <!-- Row 2: Expiry Date, CE/PE Toggle, Option Chain Strike -->
+        <!-- Row 2: Expiry Date Picker Only -->
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-          <div class="md:col-span-5">
+          <div class="md:col-span-6">
             <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-              Expiry Date (Click box for Calendar — future dates only)
+              Expiry Date (Click calendar box — past dates disabled)
             </label>
-            <div class="flex gap-1.5">
-              <select id="expiryPresetSelect" class="w-1/2 px-2.5 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <div class="flex gap-2">
+              <select id="expiryPresetSelect" class="w-1/2 px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500">
               </select>
-              <input type="date" id="expiryDateInput" class="w-1/2 px-2.5 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="date" id="expiryDateInput" class="w-1/2 px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
           </div>
 
-          <div class="md:col-span-3">
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-              Chain Option Type
-            </label>
-            <div class="grid grid-cols-2 rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
-              <button type="button" data-opt="CE" class="opt-btn py-1.5 rounded-md text-xs font-bold bg-sky-600 text-white shadow-sm transition">
-                CALL (CE)
-              </button>
-              <button type="button" data-opt="PE" class="opt-btn py-1.5 rounded-md text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
-                PUT (PE)
-              </button>
-            </div>
-          </div>
-
-          <div class="md:col-span-4">
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-              Option Chain Strike (Auto-Loaded)
-            </label>
-            <select id="chainStrikeSelect" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="">-- Click Connect & Fetch --</option>
-            </select>
+          <div class="md:col-span-6 flex items-center justify-end text-xs text-slate-500 dark:text-slate-400 py-2">
+            <span>Last Synced: <strong id="lastUpdatedText" class="font-mono text-slate-700 dark:text-slate-200">--:--:--</strong></span>
           </div>
         </div>
 
         <!-- Row 3: Full-Width Multi-Line Status / Error Banner -->
-        <div class="flex items-start justify-between gap-3 text-xs text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/70 px-3.5 py-2.5 rounded-lg border border-slate-200/70 dark:border-slate-700/60">
-          <span id="apiStatusText" class="whitespace-normal break-words leading-relaxed">Status: Ready (Offline/Manual)</span>
-          <span id="lastUpdatedText" class="shrink-0 font-mono text-slate-400">--:--:--</span>
+        <div class="text-xs text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/70 px-3.5 py-2.5 rounded-lg border border-slate-200/70 dark:border-slate-700/60">
+          <p id="apiStatusText" class="whitespace-normal break-words leading-relaxed">Status: Ready (Offline/Manual)</p>
         </div>
       </div>
     </section>
@@ -160,7 +140,7 @@
       <!-- Left Column: Inputs & Greeks -->
       <section class="lg:col-span-6 space-y-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
         
-        <!-- Index & Option Type Toggles -->
+        <!-- Index & Option Type Toggles (Preset CTAs Removed) -->
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
           <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
             <button type="button" data-index="NIFTY" class="index-btn px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
@@ -179,15 +159,9 @@
               PUT (PE)
             </button>
           </div>
-
-          <div class="flex gap-1.5">
-            <button type="button" data-preset="atm_ce" class="preset-btn text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-medium transition">ATM CE</button>
-            <button type="button" data-preset="otm_ce" class="preset-btn text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-medium transition">OTM CE</button>
-            <button type="button" data-preset="atm_pe" class="preset-btn text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-medium transition">ATM PE</button>
-          </div>
         </div>
 
-        <!-- Spot, Target, Strike, Current Price -->
+        <!-- Spot, Target, Strike Dropdown, Current Price -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
@@ -198,7 +172,7 @@
 
           <div>
             <label class="block text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-1">
-              <span id="targetLabel">NIFTY 50</span> Target Level
+              <span id="targetLabel">NIFTY 50</span> Target Level (Manual)
             </label>
             <input type="number" step="1" id="targetPrice" value="24250" class="calc-input w-full px-3.5 py-2.5 rounded-xl border-2 border-emerald-500/60 bg-emerald-500/5 font-bold text-base focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             <p id="indexMoveHint" class="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-medium">+250.00 pts (+1.04%)</p>
@@ -206,9 +180,11 @@
 
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
-              Strike Price
+              Strike Price (5 Lower / 5 Higher)
             </label>
-            <input type="number" step="50" id="strikePrice" value="24000" class="calc-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-semibold text-base focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <select id="strikePrice" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-semibold text-base focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <!-- Populated dynamically with 5 lower, ATM, and 5 higher strikes -->
+            </select>
             <p id="moneynessHint" class="text-[11px] text-slate-500 mt-1">ATM (0 pts from spot)</p>
           </div>
 
@@ -370,7 +346,7 @@
         exchange: 'NSE',
         segment: 'INDEX',
         scripId: '40000001',
-        expiryWeekday: 2, // Tuesday (NSE weekly & monthly expiry)
+        expiryWeekday: 2, // Tuesday
         defaultLot: 65,
         strikeStep: 50,
         defaultSpot: 24000,
@@ -380,12 +356,12 @@
         name: 'SENSEX',
         exchange: 'BSE',
         segment: 'INDEX',
-        scripId: null, // Dynamically resolved from INDstocks BSE index master (with fallback '1')
-        expiryWeekday: 4, // Thursday (BSE weekly & monthly expiry)
+        scripId: null, // Resolved dynamically from INDstocks BSE index master (fallback '1')
+        expiryWeekday: 4, // Thursday
         defaultLot: 20,
         strikeStep: 100,
-        defaultSpot: 79000,
-        defaultTarget: 79800
+        defaultSpot: 81870,
+        defaultTarget: 82500
       }
     };
 
@@ -406,7 +382,38 @@
       return `${yyyy}-${mm}-${dd}`;
     }
 
-    // Generate next 6 weekly expiry dates for the selected index & lock past dates
+    // Build Strike Dropdown: 5 lower strikes + ATM + 5 higher strikes around current spot
+    function rebuildStrikeDropdown(spotVal, preferredStrike = null) {
+      const cfg = INDEX_CONFIG[state.index];
+      const step = cfg.strikeStep;
+      const spot = parseFloat(spotVal) || cfg.defaultSpot;
+      const atmStrike = Math.round(spot / step) * step;
+
+      const strikes = [];
+      for (let i = -5; i <= 5; i++) {
+        strikes.push(atmStrike + i * step);
+      }
+
+      const strikeSelect = $('strikePrice');
+      const currentSelected = preferredStrike !== null
+        ? parseFloat(preferredStrike)
+        : parseFloat(strikeSelect.value);
+
+      strikeSelect.innerHTML = strikes
+        .map(s => {
+          const tag = s === atmStrike ? ' (ATM)' : '';
+          return `<option value="${s}">${s} ${state.optionType}${tag}</option>`;
+        })
+        .join('');
+
+      if (!isNaN(currentSelected) && strikes.includes(currentSelected)) {
+        strikeSelect.value = String(currentSelected);
+      } else {
+        strikeSelect.value = String(atmStrike);
+      }
+    }
+
+    // Generate next 6 weekly expiry dates & block past dates in calendar
     function populateUpcomingExpiries() {
       const targetDay = INDEX_CONFIG[state.index].expiryWeekday;
       const select = $('expiryPresetSelect');
@@ -436,7 +443,6 @@
       }
     }
 
-    // Open native calendar immediately when clicking anywhere inside the date box
     $('expiryDateInput').addEventListener('click', function () {
       if (typeof this.showPicker === 'function') {
         try { this.showPicker(); } catch (_) {}
@@ -477,6 +483,7 @@
       if (savedToken) $('apiTokenInput').value = savedToken;
       $('corsProxyInput').value = savedProxy || 'https://indstocks-proxy.kanant65.workers.dev/?url=';
       populateUpcomingExpiries();
+      rebuildStrikeDropdown($('spotPrice').value);
       recalculate();
     });
 
@@ -499,13 +506,11 @@
         $('spotLabel').textContent = cfg.name;
         $('targetLabel').textContent = cfg.name;
         $('lotSize').value = cfg.defaultLot;
-        $('strikePrice').step = cfg.strikeStep;
         populateUpcomingExpiries();
 
         $('spotPrice').value = cfg.defaultSpot;
         $('targetPrice').value = cfg.defaultTarget;
-        $('strikePrice').value = cfg.defaultSpot;
-        $('chainStrikeSelect').innerHTML = '<option value="">-- Click Connect & Fetch --</option>';
+        rebuildStrikeDropdown(cfg.defaultSpot);
 
         recalculate();
         if ($('apiTokenInput').value.trim()) {
@@ -514,43 +519,25 @@
       });
     });
 
-    // Synchronized Option Type Switcher (CE / PE) across both top API bar & calculator panel
-    function setOptionTypeUI(opt) {
-      state.optionType = opt;
-      document.querySelectorAll('.opt-btn').forEach(b => {
-        const active = b.dataset.opt === opt;
-        const isSmallBar = b.classList.contains('py-1.5') && !b.classList.contains('px-4');
-        const baseClasses = isSmallBar
-          ? 'opt-btn py-1.5 rounded-md text-xs font-bold'
-          : 'opt-btn px-4 py-1.5 rounded-lg text-xs font-bold';
-
-        b.className = active
-          ? `${baseClasses} ${opt === 'CE' ? 'bg-sky-600' : 'bg-rose-600'} text-white shadow-sm transition`
-          : `${baseClasses} text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition`;
-      });
-
-      // Refresh strike dropdown labels (CE vs PE) if chain is already loaded
-      const strikeSelect = $('chainStrikeSelect');
-      if (state.chainData && strikeSelect.options.length) {
-        Array.from(strikeSelect.options).forEach(option => {
-          if (option.value) {
-            option.textContent = `${option.value} ${opt}`;
-          }
-        });
-      }
-    }
-
+    // Option Type Switcher (CE / PE)
     document.querySelectorAll('.opt-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const selected = btn.dataset.opt;
-        setOptionTypeUI(selected);
+        state.optionType = selected;
+
+        document.querySelectorAll('.opt-btn').forEach(b => {
+          const active = b.dataset.opt === selected;
+          b.className = active
+            ? `opt-btn px-4 py-1.5 rounded-lg text-xs font-bold ${selected === 'CE' ? 'bg-sky-600' : 'bg-rose-600'} text-white shadow-sm transition`
+            : 'opt-btn px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+        });
+
+        // Update strike labels in dropdown while keeping current selected strike
+        rebuildStrikeDropdown($('spotPrice').value, $('strikePrice').value);
 
         if (!state.chainData) {
           const d = Math.abs(parseFloat($('greekDelta').value) || 0.5);
           $('greekDelta').value = selected === 'CE' ? d : -d;
-          const spot = parseFloat($('spotPrice').value) || 24000;
-          const step = INDEX_CONFIG[state.index].strikeStep * 5;
-          $('targetPrice').value = selected === 'CE' ? spot + step : spot - step;
         } else {
           applySelectedStrikeFromChain();
         }
@@ -559,51 +546,27 @@
       });
     });
 
-    // Quick Presets
-    document.querySelectorAll('.preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const type = btn.dataset.preset;
-        const cfg = INDEX_CONFIG[state.index];
-        const spot = cfg.defaultSpot;
-        $('spotPrice').value = spot;
-        $('lotSize').value = cfg.defaultLot;
-        $('holdingDays').value = 0;
-        $('ivChange').value = 0;
+    // Rebuild 5-lower/5-higher strike list whenever spotPrice is edited manually
+    $('spotPrice').addEventListener('input', () => {
+      rebuildStrikeDropdown($('spotPrice').value);
+      if (state.chainData) {
+        applySelectedStrikeFromChain();
+      }
+      recalculate();
+    });
 
-        if (type === 'atm_ce') {
-          setOptionTypeUI('CE');
-          $('strikePrice').value = spot;
-          $('targetPrice').value = spot + cfg.strikeStep * 5;
-          $('optionPrice').value = state.index === 'NIFTY' ? 185 : 540;
-          $('greekDelta').value = 0.52;
-          $('greekGamma').value = state.index === 'NIFTY' ? 0.0012 : 0.0004;
-          $('greekTheta').value = state.index === 'NIFTY' ? -14.5 : -42.0;
-          $('greekVega').value = state.index === 'NIFTY' ? 16.2 : 48.0;
-        } else if (type === 'otm_ce') {
-          setOptionTypeUI('CE');
-          $('strikePrice').value = spot + cfg.strikeStep * 4;
-          $('targetPrice').value = spot + cfg.strikeStep * 6;
-          $('optionPrice').value = state.index === 'NIFTY' ? 92 : 270;
-          $('greekDelta').value = 0.34;
-          $('greekGamma').value = state.index === 'NIFTY' ? 0.0011 : 0.00035;
-          $('greekTheta').value = state.index === 'NIFTY' ? -12.0 : -35.0;
-          $('greekVega').value = state.index === 'NIFTY' ? 14.0 : 41.0;
-        } else if (type === 'atm_pe') {
-          setOptionTypeUI('PE');
-          $('strikePrice').value = spot;
-          $('targetPrice').value = spot - cfg.strikeStep * 5;
-          $('optionPrice').value = state.index === 'NIFTY' ? 178 : 520;
-          $('greekDelta').value = -0.48;
-          $('greekGamma').value = state.index === 'NIFTY' ? 0.0012 : 0.0004;
-          $('greekTheta').value = state.index === 'NIFTY' ? -13.8 : -40.0;
-          $('greekVega').value = state.index === 'NIFTY' ? 16.0 : 47.5;
-        }
-        recalculate();
-      });
+    // When user picks a strike from the dropdown, load its live Greeks (if connected) and recalculate
+    $('strikePrice').addEventListener('change', () => {
+      if (state.chainData) {
+        applySelectedStrikeFromChain();
+      }
+      recalculate();
     });
 
     document.querySelectorAll('.calc-input').forEach(input => {
-      input.addEventListener('input', recalculate);
+      if (input.id !== 'spotPrice') {
+        input.addEventListener('input', recalculate);
+      }
     });
 
     function computeOptionTarget(targetSpot) {
@@ -738,7 +701,7 @@
     }
 
     // ==========================================
-    // INDstocks Option Chain Integration
+    // INDstocks Option Chain & Live Spot Integration
     // ==========================================
     function buildApiUrl(path) {
       const base = `https://api.indstocks.com${path}`;
@@ -767,9 +730,26 @@
         }
       } catch (_) {}
 
-      // Standard BSE SENSEX security ID fallback
       cfg.scripId = '1';
       return cfg.scripId;
+    }
+
+    // Fetch exact live index spot quote if option-chain payload omits underlying_ltp
+    async function fetchLiveIndexSpot(token, cfg, scripId) {
+      try {
+        const scripKey = `${cfg.exchange}_${scripId}`;
+        const qRes = await fetch(buildApiUrl(`/market/quotes/full?scrip-codes=${encodeURIComponent(scripKey)}`), {
+          method: 'GET',
+          headers: { 'Authorization': token }
+        });
+        if (qRes.ok) {
+          const qJson = await qRes.json();
+          const dataNode = qJson?.data?.[scripKey] || qJson?.data || qJson;
+          const livePrice = parseFloat(dataNode?.live_price || dataNode?.ltp || dataNode?.last_price || 0);
+          if (livePrice > 0) return livePrice;
+        }
+      } catch (_) {}
+      return 0;
     }
 
     async function connectAndLoadChain() {
@@ -789,7 +769,7 @@
       localStorage.setItem('indstocks_cors_proxy', $('corsProxyInput').value.trim());
 
       const cfg = INDEX_CONFIG[state.index];
-      $('apiStatusText').textContent = `Resolving ${cfg.name} contract & fetching option chain (${expiry})...`;
+      $('apiStatusText').textContent = `Fetching ${cfg.name} option chain (${expiry})...`;
       $('apiStatusText').className = 'whitespace-normal break-words leading-relaxed text-slate-600 dark:text-slate-300';
 
       try {
@@ -815,11 +795,6 @@
         const payload = chainRes?.data || chainRes;
         state.chainData = payload;
 
-        const spot = parseFloat(payload?.underlying_ltp || payload?.spot_price || 0);
-        if (spot > 0) {
-          $('spotPrice').value = spot;
-        }
-
         const strikesObj = payload?.strikes || {};
         const strikeKeys = Object.keys(strikesObj).sort((a, b) => parseFloat(a) - parseFloat(b));
 
@@ -827,22 +802,33 @@
           throw new Error(`No strikes returned for ${cfg.name} on ${expiry}. Check that ${expiry} is a valid exchange expiry date.`);
         }
 
-        const strikeSelect = $('chainStrikeSelect');
-        const prevStrike = strikeSelect.value || $('strikePrice').value;
-
-        strikeSelect.innerHTML = strikeKeys
-          .map(k => `<option value="${k}" ${k == prevStrike ? 'selected' : ''}>${k} ${state.optionType}</option>`)
-          .join('');
-
-        if (!strikeSelect.value && spot > 0) {
-          const nearest = strikeKeys.reduce((prev, curr) =>
-            Math.abs(parseFloat(curr) - spot) < Math.abs(parseFloat(prev) - spot) ? curr : prev
-          );
-          strikeSelect.value = nearest;
+        // Resolve accurate live spot price (chain underlying_ltp -> quotes/full -> synthetic parity)
+        let spot = parseFloat(payload?.underlying_ltp || payload?.spot_price || payload?.last_price || 0);
+        if (spot <= 0) {
+          spot = await fetchLiveIndexSpot(token, cfg, scripId);
+        }
+        if (spot <= 0 && strikeKeys.length) {
+          // Estimate spot via put-call parity around middle strike if quotes endpoint is unavailable
+          const midKey = strikeKeys[Math.floor(strikeKeys.length / 2)];
+          const midNode = strikesObj[midKey];
+          const ceLtp = parseFloat(midNode?.ce?.last_price || midNode?.ce?.ltp || 0);
+          const peLtp = parseFloat(midNode?.pe?.last_price || midNode?.pe?.ltp || 0);
+          spot = (ceLtp > 0 && peLtp > 0)
+            ? Math.round((parseFloat(midKey) + ceLtp - peLtp) * 100) / 100
+            : parseFloat(midKey);
         }
 
+        if (spot > 0) {
+          $('spotPrice').value = spot;
+        }
+
+        // Rebuild the 5-lower / 5-higher strike dropdown around the live spot (never touches targetPrice!)
+        rebuildStrikeDropdown($('spotPrice').value);
+
+        // Apply live Greeks & premium for the currently selected strike in the dropdown
         applySelectedStrikeFromChain();
-        $('apiStatusText').textContent = `Synced ${cfg.name} (${expiry}) — ${strikeKeys.length} strikes loaded`;
+
+        $('apiStatusText').textContent = `Synced ${cfg.name} (${expiry}) — Spot: ${$('spotPrice').value} | ${strikeKeys.length} strikes loaded`;
         $('apiStatusText').className = 'whitespace-normal break-words leading-relaxed text-emerald-600 dark:text-emerald-400 font-medium';
         $('lastUpdatedText').textContent = new Date().toLocaleTimeString();
 
@@ -859,14 +845,17 @@
 
     function applySelectedStrikeFromChain() {
       if (!state.chainData || !state.chainData.strikes) return;
-      const strikeKey = $('chainStrikeSelect').value;
-      const strikeNode = state.chainData.strikes[strikeKey];
-      if (!strikeNode) return;
+      const selectedStrike = parseFloat($('strikePrice').value);
+      const strikeKeys = Object.keys(state.chainData.strikes);
 
+      // Match exact strike key (handles both "81900" and "81900.00")
+      const matchedKey = strikeKeys.find(k => Math.abs(parseFloat(k) - selectedStrike) < 0.01);
+      if (!matchedKey) return;
+
+      const strikeNode = state.chainData.strikes[matchedKey];
       const leg = state.optionType === 'CE' ? strikeNode.ce : strikeNode.pe;
       if (!leg) return;
 
-      $('strikePrice').value = parseFloat(strikeKey);
       const ltp = parseFloat(leg.last_price || leg.ltp || leg.top_ask_price || 0);
       if (ltp > 0) $('optionPrice').value = ltp;
 
@@ -897,8 +886,6 @@
       $('connectionBadge').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Manual / Demo Mode`;
       $('connectionBadge').className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20';
     });
-
-    $('chainStrikeSelect').addEventListener('change', applySelectedStrikeFromChain);
 
     $('autoSyncToggle').addEventListener('change', (e) => {
       if (e.target.checked) {
